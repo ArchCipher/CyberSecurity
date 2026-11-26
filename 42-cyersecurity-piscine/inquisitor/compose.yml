@@ -1,0 +1,59 @@
+services:
+
+# python
+  inquisitor:
+    build: .
+    container_name: inquisitor
+    image: inquisitor:42 # image_name:tag
+    restart: unless-stopped
+    cap_add:
+      - NET_RAW # allow raw sockets
+      - NET_ADMIN # allow ARP related ops
+    networks:
+      inq:
+        ipv4_address: 172.20.0.10
+
+# ftp client
+  ftp-client:
+    image: alpine:3.24.4
+    container_name: ftp-client
+    restart: unless-stopped
+    networks:
+      inq:
+        ipv4_address: 172.20.0.20
+    command: sh -c "apk add --no-cache curl tcpdump && sleep infinity"
+
+# ftp server
+  ftp-server:
+    image: stilliard/pure-ftpd
+    container_name: ftp-server
+    restart: unless-stopped
+    networks:
+      inq:
+        ipv4_address: 172.20.0.30
+    environment:
+      PUBLICHOST: "ftp-server"
+      FTP_USER_NAME: "username"
+      FTP_USER_PASS: "password"
+      FTP_USER_HOME: "/home/data"
+      FTP_USER_UID: 33
+      FTP_USER_GID: 33
+    volumes:
+      - ftpd:/home/data
+
+networks:
+  inq:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+volumes:
+
+  ftpd:
+    name: ftpd # volume name
+    driver: local
+    driver_opts:
+      type: none # filesystem type required for bind pattern
+      o: bind
+      device: files/ # bind location on host
