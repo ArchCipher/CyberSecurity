@@ -11,8 +11,9 @@ FTP_URL=ftp://username:password@ftp-server/
 
 while IFS='|' read -r name text; do
     [ -n "$name" ] || continue
-    echo $text > "/tmp/$name"
-    curl -v --disable-epsv -T "/tmp/$name" "$FTP_URL"
+    echo "$text" > "/tmp/$name"
+    curl -v --disable-epsv -T "/tmp/$name" "$FTP_URL" || true # upload file (client -> server)
+    curl -v --disable-epsv -o "/tmp/dl_$name" "$FTP_URL$name" || true # download file (server -> client)
     sleep 1
 done << 'LIST'
 hi.txt|hi
