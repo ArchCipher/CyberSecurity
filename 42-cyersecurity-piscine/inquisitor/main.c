@@ -1,3 +1,4 @@
+#include <pcap/pcap.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <arpa/inet.h>
@@ -10,8 +11,25 @@
 #include <net/if.h>
 #include <sys/socket.h>
 #include <netinet/ether.h> // only in linux
+#include <stdbool.h>
 
-#include "inquisitor.h"
+static pcap_t *g_handle = NULL;
+volatile sig_atomic_t	g_signal = 0;
+static bool g_verbose = false;
+
+#define ETHERNET_HEADER 14
+#define MIN_IP_HEADER 20
+#define MIN_TCP_HEADER 20
+#define LINUX_INTERFACE_NAME "eth0"
+
+typedef struct fwd_ctx{
+    pcap_t *handle;
+    u_char inq_mac[6];
+    u_char src_mac[6];
+    u_char targ_mac[6];
+    u_char src_ip[4];
+    u_char targ_ip[4];
+} t_fwd_ctx;
 
 static void put16(u_char *p, uint16_t data){
     // big endian, for 0x0800
@@ -173,8 +191,9 @@ void got_packet(u_char *user, const struct pcap_pkthdr *h, const u_char *bytes){
     /* Packet payload */
     const char *payload = (const char *)(bytes + payload_off);
     size_t payload_len = h->caplen - payload_off;
-    if (payload_len > 4 && (memcmp(payload, "STOR", 4) == 0 || memcmp(payload, "RETR", 4) == 0))
-        fwrite(payload, 1, payload_len, stdout); // print files transmitted
+    // print only files transmitted unless verbose
+    if (g_verbose || (payload_len > 4 && (memcmp(payload, "STOR", 4) == 0 || memcmp(payload, "RETR", 4) == 0)))
+        fwrite(payload, 1, payload_len, stdout);
 }
 
 /*
@@ -251,10 +270,12 @@ void build_context(t_fwd_ctx *ctx, const u_char *inq_mac, const u_char *src_mac,
 }
 
 int main(int ac, char **av){
-    if (ac != 5){
-        printf("usage: inquisitor ip_src mac_src ip_targ mac_targ\n");
+    if ((ac != 5 && ac != 6) || (ac == 6 && strcmp(av[5], "-v"))){
+        printf("usage: inquisitor ip_src mac_src ip_targ mac_targ [-v]\n");
         return 1;
     }
+    if (ac == 6)
+        g_verbose = true;
     struct ether_addr *tmp = ether_aton(av[2]);
     // ether_aton returns pointer to tatic buffer overwritten by next call,
     // so it needs to be saved tmp and copied

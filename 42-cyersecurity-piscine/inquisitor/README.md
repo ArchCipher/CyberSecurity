@@ -47,13 +47,15 @@ Run inquisitor from inquisitor container:
 ```sh
 docker exec -it inquisitor sh
 ./inquisitor 172.20.0.20 <client-mac> 172.20.0.30 <server-mac>
+# or run in verbose mode
+./inquisitor 172.20.0.20 <client-mac> 172.20.0.30 <server-mac> -v
 ```
 
 > MAC addresses change when containers are recreated, so always use `make arp` first.
 
 ## What it does
 
-- Takes 4 parameters
+- Takes 4 parameters and optional -v
     - <IP-src>
     - <MAC-src>
     - <IP-target>
@@ -64,6 +66,7 @@ docker exec -it inquisitor sh
 - Prints FTP filenames found in TCP payloads:
     - `STOR filename`: upload, client -> server
     - `RETR filename`: download, server -> client
+- `-v` prints all intercepted TCP/FTP traffic, including USER, PASS, PASV, STOR, RETR, and server replies.
 - Restores both ARP tables on CTRL+C.
 
 > It works only for Linux platform and with IPv4 addresses.
