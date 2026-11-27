@@ -48,7 +48,7 @@ Run inquisitor from inquisitor container:
 docker exec -it inquisitor sh
 ./inquisitor 172.20.0.20 <client-mac> 172.20.0.30 <server-mac>
 # or run in verbose mode
-./inquisitor 172.20.0.20 <client-mac> 172.20.0.30 <server-mac> -v
+./inquisitor -v 172.20.0.20 <client-mac> 172.20.0.30 <server-mac>
 ```
 
 > MAC addresses change when containers are recreated, so always use `make arp` first.
