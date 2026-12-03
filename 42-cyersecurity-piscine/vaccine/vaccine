@@ -161,7 +161,6 @@ class SQLInjectionScanner:
             "columns_from": "all_tab_columns",
         },
     }
-    
 
     @staticmethod
     def make_finding(
@@ -381,14 +380,6 @@ class SQLInjectionScanner:
                 field, target, technique, true_payload, severity=severity
             )
         return None
-
-    @staticmethod
-    def error_test():
-        "Error ased test + DB fingerprinting"
-
-    @staticmethod
-    def time_test():
-        "Time based tests"
 
     @staticmethod
     def build_db_payload(payload, expression, source=None):
