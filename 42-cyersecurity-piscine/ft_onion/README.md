@@ -37,10 +37,11 @@ sudo ss -lntp
 
 # find onion address in /var/lib/tor/hidden_service/hostname
 curl --socks5-hostname http://127.0.0.1:9050 http://onion_address.onion
+curl -x socks5h://127.0.0.1:9050 http://onion_address.onion
+curl --proxy socks5h://127.0.0.1:9050 http://onion_address.onion
 
 # find ssh onion address in /var/lib/tor/ssh_service/hostname
 torify ssh -p 4242 <user>@<ssh_address_.onion>
-
 ```
 
 ## Notes
