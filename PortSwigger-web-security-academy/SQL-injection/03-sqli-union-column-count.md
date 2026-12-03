@@ -33,7 +33,7 @@ Response: HTTP/2 500 Internal Server Error
 ```sql
 ' UNION SELECT NULL,NULL--
 ```
-Response: HTTP/2 200 OK
+Response: HTTP/2 500 Internal Server Error
 
 **Testing with 3 columns:**
 ```sql

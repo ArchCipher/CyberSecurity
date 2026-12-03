@@ -46,7 +46,7 @@ Response: HTTP/2 200 OK
 
 This properly closes the string literal, indicating string-based injection is possible.
 
-**Testing MSSQL-specific syntax:**
+**Testing generic/Non-Oracle syntax:**
 ```sql
 ' AND SELECT '1'='1
 ```
